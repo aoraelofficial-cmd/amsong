@@ -1,230 +1,41 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Amsong Log V3 - 2026 하반기 제자훈련</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/game.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16130f">
+<title>Amsong Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16130f;
+  --ink:#f2e3c2;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.note{
+  font-family:"Nanum Pen Script",cursive;
+  font-size:clamp(22px,6vw,30px);
+  color:var(--ink);
+  letter-spacing:.05em;
+  text-align:center;
+  opacity:0;
+  animation:noteIn 1.4s ease .3s forwards, noteFloat 5s ease-in-out 1.8s infinite;
+}
+@keyframes noteIn{to{opacity:1}}
+@keyframes noteFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
 </head>
 <body>
-    <!-- 메인 앱 페이지 -->
-    <div id="mainApp" class="page active">
-        <!-- 헤더 -->
-        <header class="app-header">
-            <div class="header-content">
-                <div class="header-logo-text">Amsong Log V3</div>
-                <div class="header-user">
-                    <span id="userName"></span>
-                    <button class="btn-icon" onclick="showMenu()">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- 게임하기 버튼 -->
-        <div style="padding: 12px 20px; background: #fff; border-bottom: 1px solid #dee2e6;">
-            <button onclick="window.location.href='game.html'" style="width: 100%; padding: 14px; background: #495057; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <i class="fas fa-gamepad"></i> 게임하기
-            </button>
-        </div>
-
-        <!-- 네비게이션 -->
-        <nav class="bottom-nav">
-            <button class="nav-item active" onclick="showTab('training')">
-                <i class="fas fa-book"></i>
-                <span>훈련</span>
-            </button>
-            <button class="nav-item" onclick="showTab('progress')">
-                <i class="fas fa-chart-line"></i>
-                <span>진도</span>
-            </button>
-            <button class="nav-item" onclick="showTab('ranking')">
-                <i class="fas fa-trophy"></i>
-                <span>랭킹</span>
-            </button>
-        </nav>
-
-        <!-- 훈련 탭 -->
-        <div id="trainingTab" class="tab-content active">
-            <div class="container">
-                <div class="chapter-info">
-                    <h3 id="chapterDate"></h3>
-                    <p class="chapter-number">챕터 <span id="chapterNumber"></span> / 1</p>
-                    <div class="chapter-nav-buttons">
-                        <button class="btn-nav" onclick="previousChapter()" id="prevBtn">
-                            <i class="fas fa-chevron-left"></i> 이전
-                        </button>
-                        <button class="btn-nav" onclick="nextChapter()" id="nextBtn">
-                            다음 <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 암송 구절 카드 -->
-                <div id="versesContainer"></div>
-
-                <!-- Relay Amsong 버튼 -->
-                <div id="relayAmsongSection" style="display: none; margin: 20px 0;">
-                    <button class="btn-relay-amsong" onclick="toggleRelayAmsong()">
-                        <i class="fas fa-play-circle"></i> Relay Amsong
-                    </button>
-                </div>
-
-                <!-- Amsong Melody 버튼 -->
-                <div id="amsongMelodySection" style="display: none; margin: 20px 0;">
-                    <button class="btn-amsong-melody" onclick="toggleAmsongMelody()">
-                        <i class="fas fa-music"></i> Amsong Melody
-                    </button>
-                </div>
-
-                <!-- YouTube 영상 섹션 -->
-                <div id="youtubeVideoSection" style="display: none; margin: 20px 0;"></div>
-
-                <!-- 암기 확인 섹션 -->
-                <div class="memorization-section">
-                    <h4>암송 확인</h4>
-                    <p class="hint">마이크로 암송하기 또는 텍스트 입력 (띄어쓰기 무관)</p>
-
-                    <div id="inputsContainer"></div>
-
-                    <button class="btn btn-primary btn-block" onclick="checkMemorization()">
-                        <i class="fas fa-check"></i> 확인하기
-                    </button>
-                </div>
-
-                <!-- 결과 메시지 -->
-                <div id="resultMessage" class="result-message"></div>
-            </div>
-        </div>
-
-        <!-- 진도 탭 -->
-        <div id="progressTab" class="tab-content">
-            <div class="container">
-                <h3>나의 진도</h3>
-                <div class="progress-stats">
-                    <div class="stat-card">
-                        <i class="fas fa-check-circle"></i>
-                        <div class="stat-info">
-                            <p class="stat-label">완료한 챕터</p>
-                            <p class="stat-value"><span id="completedCount">0</span> / 1</p>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <i class="fas fa-percent"></i>
-                        <div class="stat-info">
-                            <p class="stat-label">진행률</p>
-                            <p class="stat-value"><span id="progressPercent">0</span>%</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="chapter-list" id="chapterList"></div>
-            </div>
-        </div>
-
-        <!-- 랭킹 탭 -->
-        <div id="rankingTab" class="tab-content">
-            <div class="container">
-                <h3>TOP 10 랭킹</h3>
-                <div class="ranking-list" id="rankingList"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 메뉴 모달 -->
-    <div id="menuModal" class="modal">
-        <div class="modal-content">
-            <button class="btn-close" onclick="closeMenu()">
-                <i class="fas fa-times"></i>
-            </button>
-            <h3>메뉴</h3>
-            <div class="menu-items">
-                <button class="menu-item" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                    로그아웃
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 오디오 플레이어 (숨김) -->
-    <audio id="audioPlayer"></audio>
-
-    <!-- 암송 게임 컨테이너 -->
-    <div id="amsongGame" class="game-container">
-        <button class="btn-close-game" onclick="closeGame()">
-            <i class="fas fa-times"></i>
-        </button>
-
-        <div class="game-header">
-            <div class="game-title" id="gameTitle">암송 게임</div>
-            <div class="game-stats">
-                <div class="game-timer">
-                    ⏱️ <span id="gameTimer">180</span>초
-                </div>
-                <div class="game-score">
-                    🏆 <span id="gameScore">1000</span>점
-                </div>
-                <div class="game-progress">
-                    <span id="gameProgress">0</span> / <span id="gameTotal">0</span> 단어
-                </div>
-            </div>
-        </div>
-
-        <div class="game-area" id="gameArea">
-            <div class="basket" id="basket">
-                😮
-            </div>
-        </div>
-
-        <div class="collected-words" id="collectedWords">
-            <div class="collected-words-list" id="collectedWordsList"></div>
-        </div>
-
-        <div class="game-complete" id="gameComplete">
-            <div class="ranking-board" id="rankingBoard">
-                <div class="ranking-title">🏆 최종 랭킹</div>
-                <ul class="ranking-list" id="rankingList"></ul>
-            </div>
-            <button class="btn-restart" onclick="closeGame()">닫기</button>
-        </div>
-
-        <div class="wrong-overlay" id="wrongOverlay"></div>
-
-        <div class="game-over" id="gameOver">
-            <img src="https://www.genspark.ai/api/files/s/3sQyYGvo" alt="Game Over" class="game-over-image">
-            <button class="btn-restart" onclick="closeGame()">닫기</button>
-        </div>
-    </div>
-
-    <!-- 플레이어 선택 모달 -->
-    <div class="player-name-modal hidden" id="playerNameModal">
-        <div class="player-name-content">
-            <h2>🎮 암송 게임</h2>
-            <p>플레이어를 선택해주세요</p>
-            <div class="player-selection-grid" id="playerSelectionGrid">
-                <button class="player-btn" data-player="이충준">이충준</button>
-                <button class="player-btn" data-player="이준석">이준석</button>
-                <button class="player-btn" data-player="홍종철">홍종철</button>
-                <button class="player-btn" data-player="홍아론">홍아론</button>
-                <button class="player-btn" data-player="이원주">이원주</button>
-                <button class="player-btn" data-player="채완준">채완준</button>
-                <button class="player-btn" data-player="김헌용">김헌용</button>
-                <button class="player-btn" data-player="김민기">김민기</button>
-                <button class="player-btn" data-player="구지현">구지현</button>
-                <button class="player-btn" data-player="김성호">김성호</button>
-                <button class="player-btn" data-player="오상훈">오상훈</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/slideshow.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/game.js"></script>
-    <script src="js/app.js"></script>
+  <p class="note">지난 1년간 훈련에<br>노고가 많으셨습니다.</p>
 </body>
 </html>
